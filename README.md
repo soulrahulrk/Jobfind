@@ -1,5 +1,9 @@
 # Jobfind
 
+**[Open the live app · Check a job posting](https://rahul-live-tools.vercel.app/jobs/)**
+
+Compare skills with a real posting and track applications in Supabase. The browser workspace requires no Gmail or scanner setup. [Standalone Python backend](live_backend/) · [API contract](https://github.com/soulrahulrk/rahul-live-tools/blob/main/API.md) · [Tests](https://github.com/soulrahulrk/rahul-live-tools/tree/main/tests)
+
 Local-first job search dashboard for fresher AI/ML, Data Science, Python, FastAPI, LLM, NLP, CV, and Data Analyst roles.
 
 The app stores data in SQLite inside this project. It does not store job-site passwords. Gmail support uses Google OAuth with readonly access when configured.

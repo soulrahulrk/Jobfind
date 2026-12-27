@@ -7,7 +7,7 @@ import sys
 from urllib.parse import urlsplit
 
 from core.analysis import WORKFLOWS
-from core.store import work, Conflict
+from core.store import work, Conflict, STATES
 
 
 class handler(BaseHTTPRequestHandler):
@@ -52,12 +52,32 @@ class handler(BaseHTTPRequestHandler):
                 cookie = SimpleCookie(self.headers.get("Cookie", "")).get(
                     "__Host-workspace"
                 )
-                token = (
-                    cookie.value
-                    if cookie and re.fullmatch("[a-f0-9]{64}", cookie.value)
-                    else secrets.token_hex(32)
-                )
-                return self.send(200, work(data, token), token)
+                if data["app"] not in STATES or data["action"] not in (
+                    "list",
+                    "create",
+                    "update",
+                    "restore",
+                    "delete",
+                ):
+                    raise ValueError("Unknown queue action.")
+                if not cookie or not re.fullmatch("[a-f0-9]{64}", cookie.value):
+                    if (
+                        data["action"] != "list"
+                        or "cursor" in data
+                        or data.get("require_workspace")
+                    ):
+                        return self.send(
+                            428,
+                            {
+                                "error": "Queue cookie missing. Enable cookies and refresh the queue before saving."
+                            },
+                        )
+                    # A client must return the token before the first write. A
+                    # browser rejecting cookies cannot recover an unowned row.
+                    return self.send(
+                        200, {"items": [], "verify_cookie": True}, secrets.token_hex(32)
+                    )
+                return self.send(200, work(data, cookie.value), cookie.value)
             fn = WORKFLOWS.get(data["app"])
             if not fn:
                 raise ValueError("Unknown app or missing queue action.")
